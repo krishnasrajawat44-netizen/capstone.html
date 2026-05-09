@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Project Generator & Teacher Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-xl border-b border-white/20 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-500 bg-clip-text text-transparent">
+                    🎯 React Project Generator
+                </h1>
+                <!-- Tabs -->
+                <div class="flex bg-white/10 rounded-2xl p-1 border border-white/20">
+                    <button id="tabSolo" onclick="switchTab('solo')" class="px-6 py-2 rounded-xl font-semibold transition-all bg-indigo-600 text-white shadow-lg">
+                        Solo Generator
+                    </button>
+                    <button id="tabTeacher" onclick="switchTab('teacher')" class="px-6 py-2 rounded-xl font-semibold transition-all hover:bg-white/10 text-white/70">
+                        Teacher Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- SOLO GENERATOR SECTION -->
+        <section id="soloSection" class="space-y-8">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold mb-2">Generate Your UNIQUE Project</h2>
+                <p class="text-lg text-indigo-200">Select options manually to craft your perfect capstone statement</p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="space-y-3">
+                        <label class="block text-white font-semibold text-lg">🎯 Domain</label>
+                        <select id="domain" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/50">
+                            <option value="">Choose Domain...</option>
+                        </select>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-white font-semibold text-lg">📊 API Type</label>
+                        <select id="apiType" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/50">
+                            <option value="">Choose API...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4 mb-8">
+                    <div class="space-y-3">
+                        <label class="block text-white font-semibold">⭐ Feature 1</label>
+                        <select id="feature1" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/50"></select>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-white font-semibold">⭐ Feature 2</label>
+                        <select id="feature2" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/50"></select>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-white font-semibold">⭐ Feature 3</label>
+                        <select id="feature3" class="w-full p-4 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/50"></select>
+                    </div>
+                </div>
+
+                <button onclick="generateSoloProject()" 
+                        class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 px-8 rounded-2xl text-xl hover:scale-[1.02] transition-all duration-300 shadow-xl">
+                    🎉 Generate My UNIQUE Project
+                </button>
+            </div>
+
+            <div id="projectOutput" class="hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-3xl p-8 shadow-2xl border border-white/30">
+                    <h2 class="text-3xl font-bold text-white mb-6 text-center">✅ YOUR UNIQUE PROJECT</h2>
+                    <div id="projectTitle" class="text-2xl font-bold text-white mb-4 bg-black/20 p-6 rounded-2xl"></div>
+                    <div id="projectDescription" class="text-lg text-indigo-100 space-y-4"></div>
+                    <div id="techStack" class="mt-8 grid md:grid-cols-2 gap-4"></div>
+                    <div id="suggestedAPIs" class="mt-8 p-6 bg-white/20 rounded-2xl"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEACHER DASHBOARD SECTION -->
+        <section id="teacherSection" class="hidden grid lg:grid-cols-3 gap-8">
+            
+            <!-- Left Panel: Student Management -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">👥 Students</h2>
+                    <div class="space-y-3 mb-6">
+                        <input id="studentName" type="text" placeholder="Enter student name" 
+                               class="w-full p-4 bg-white/20 rounded-2xl border border-white/30 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 placeholder-white/50 text-white">
+                        <button onclick="addStudent()" 
+                                class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 p-4 rounded-2xl font-semibold transition-all duration-300">
+                            ➕ Add Student
+                        </button>
+                    </div>
+                    <div id="studentList" class="max-h-96 overflow-y-auto space-y-2">
+                        <!-- Students will appear here -->
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-white/20">
+                        <button onclick="generateAllProjects()" 
+                                class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 p-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                id="generateAllBtn" disabled>
+                            🎉 Generate All Projects
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="bg-white/10 p-6 rounded-2xl border border-white/20">
+                        <div class="text-2xl font-bold text-emerald-400" id="studentsCount">0</div>
+                        <div class="text-sm opacity-75">Students</div>
+                    </div>
+                    <div class="bg-white/10 p-6 rounded-2xl border border-white/20">
+                        <div class="text-2xl font-bold text-purple-400" id="projectsCount">0</div>
+                        <div class="text-sm opacity-75">Projects</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Project Preview -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
+                    <h2 class="text-2xl font-bold mb-6">📋 Latest Project Preview</h2>
+                    <div id="projectPreview" class="space-y-4 opacity-50">
+                        <div class="text-center py-12">
+                            <div class="w-24 h-24 bg-white/20 rounded-3xl mx-auto mb-4 animate-pulse"></div>
+                            <p class="text-lg opacity-75">Add students and generate projects</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Projects Table -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center justify-between">
+                        📊 All Projects
+                        <button onclick="exportProjects()" 
+                                class="bg-emerald-500/20 hover:bg-emerald-500/30 px-4 py-2 rounded-xl text-sm font-semibold transition-all border border-emerald-500/30">
+                            📥 Export CSV
+                        </button>
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b border-white/20">
+                                    <th class="py-3 text-left font-semibold">Student</th>
+                                    <th class="py-3 text-left font-semibold">Domain</th>
+                                    <th class="py-3 text-left font-semibold">API</th>
+                                    <th class="py-3 text-left font-semibold">Features</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTable">
+                                <!-- Projects will appear here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Full Project Details -->
+    <div id="projectModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-white/20">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">📋 Project Details</h2>
+                <button onclick="closeModal()" class="text-2xl hover:text-red-400">&times;</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== SHARED DATA ====================
+        const domains = {
+            education: { name: "Education", apis: ["Open Trivia DB", "College Scorecard", "Harvard Art Museums", "Wikipedia", "Khan Academy"] },
+            healthcare: { name: "Healthcare", apis: ["Open Disease Data", "COVID-19 API", "Nutritionix", "Fitness Calculator", "Medical News"] },
+            finance: { name: "Finance", apis: ["CoinGecko", "Exchange Rates", "Alpha Vantage", "Financial Modeling Prep", "World Bank"] },
+            ecommerce: { name: "E-commerce", apis: ["Fake Store API", "DummyJSON", "Commerce.js", "Stripe Payments", "Shopify Storefront"] },
+            smartcities: { name: "Smart Cities", apis: ["OpenWeatherMap", "Air Quality Index", "Traffic API", "Public Transit", "City Bikes"] },
+            environment: { name: "Environment & Sustainability", apis: ["OpenAQ Air Quality", "Carbon Interface", "Weather API", "Earthquake Data", "NASA Climate"] },
+            travel: { name: "Travel & Tourism", apis: ["TripAdvisor", "Google Places", "FlightAware", "Hotel API", "REST Countries"] },
+            sports: { name: "Sports Analytics", apis: ["SportsData.io", "NBA API", "Football Data", "Cricket API", "Strava"] },
+            entertainment: { name: "Entertainment & Media", apis: ["OMDB Movies", "TMDB", "Spotify", "YouTube Data", "TV Maze"] },
+            agriculture: { name: "Agriculture", apis: ["USDA Food Data", "Weather API", "Crop Calendar", "Soil Data", "Farmers Market"] },
+            logistics: { name: "Logistics & Supply Chain", apis: ["UPS Tracking", "FedEx", "Google Maps Distance", "Postcodes.io", "Barcode Lookup"] },
+            hr: { name: "Human Resources", apis: ["Jobs API", "LinkedIn Skills", "Random User", "Glassdoor", "Salary Data"] },
+            cybersecurity: { name: "Cybersecurity Awareness", apis: ["Have I Been Pwned", "VirusTotal", "Security Headers", "SSL Labs", "Threat Intelligence"] },
+            socialmedia: { name: "Social Media Analytics", apis: ["Twitter API", "Reddit API", "Instagram Basic", "News API", "Social Share"] },
+            government: { name: "Government / Public Services", apis: ["USA.gov", "Data.gov", "Congress API", "Election Data", "FOIA API"] }
+        };
+
+        const featuresList = [
+            "🔐 Authentication & role-based access",
+            "📄 Pagination + infinite scrolling",
+            "🔍 Advanced search + filter + sort",
+            "🌙 Dark mode toggle",
+            "⚡ Real-time data refresh",
+            "⏱️ Debounced API calls",
+            "🛡️ Error boundary implementation",
+            "🚀 Performance optimization (memoization)",
+            "📊 Dashboard with charts",
+            "📝 Multi-step forms with validation"
+        ];
+
+        // ==================== TAB NAVIGATION ====================
+        function switchTab(tab) {
+            const soloBtn = document.getElementById('tabSolo');
+            const teacherBtn = document.getElementById('tabTeacher');
+            const soloSection = document.getElementById('soloSection');
+            const teacherSection = document.getElementById('teacherSection');
+
+            if (tab === 'solo') {
+                soloBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+                soloBtn.classList.remove('text-white/70', 'hover:bg-white/10');
+                teacherBtn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
+                teacherBtn.classList.add('text-white/70', 'hover:bg-white/10');
+                soloSection.classList.remove('hidden');
+                teacherSection.classList.add('hidden');
+            } else {
+                teacherBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-lg');
+                teacherBtn.classList.remove('text-white/70', 'hover:bg-white/10');
+                soloBtn.classList.remove('bg-indigo-600', 'text-white', 'shadow-lg');
+                soloBtn.classList.add('text-white/70', 'hover:bg-white/10');
+                teacherSection.classList.remove('hidden');
+                soloSection.classList.add('hidden');
+            }
+        }
+
+        // ==================== SOLO GENERATOR ====================
+        function initSoloGenerator() {
+            const domainSelect = document.getElementById('domain');
+            Object.keys(domains).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = domains[key].name;
+                domainSelect.appendChild(option);
+            });
+
+            domainSelect.addEventListener('change', function() {
+                const apiSelect = document.getElementById('apiType');
+                apiSelect.innerHTML = '<option value="">Choose API...</option>';
+                if (this.value) {
+                    domains[this.value].apis.forEach(api => {
+                        const option = document.createElement('option');
+                        option.value = api;
+                        option.textContent = api;
+                        apiSelect.appendChild(option);
+                    });
+                }
+            });
+
+            ['feature1', 'feature2', 'feature3'].forEach(id => {
+                const select = document.getElementById(id);
+                featuresList.forEach(feature => {
+                    const option = document.createElement('option');
+                    option.value = feature;
+                    option.textContent = feature;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        function generateSoloProject() {
+            const domainKey = document.getElementById('domain').value;
+            const apiType = document.getElementById('apiType').value;
+            const feature1 = document.getElementById('feature1').value;
+            const feature2 = document.getElementById('feature2').value;
+            const feature3 = document.getElementById('feature3').value;
+
+            if (!domainKey || !apiType || !feature1 || !feature2 || !feature3) {
+                alert('Please select all fields!');
+                return;
+            }
+
+            const domain = domains[domainKey];
+            const features = [feature1, feature2, feature3];
+
+            const titles = {
+                education: `Smart ${domain.name} Learning Platform`,
+                healthcare: `NextGen ${domain.name} Management System`,
+                finance: `Intelligent ${domain.name} Analytics Dashboard`,
+                ecommerce: `Modern ${domain.name} Experience`,
+                smartcities: `Smart ${domain.name} Monitoring Hub`,
+                environment: `Eco ${domain.name} Tracker`,
+                travel: `Travel ${domain.name} Explorer`,
+                sports: `${domain.name} Performance Analyzer`,
+                entertainment: `Entertainment ${domain.name} Hub`,
+                agriculture: `Agri ${domain.name} Intelligence`,
+                logistics: `Supply Chain ${domain.name} Optimizer`,
+                hr: `HR ${domain.name} Management Suite`,
+                cybersecurity: `Cyber ${domain.name} Security Platform`,
+                socialmedia: `Social ${domain.name} Insights`,
+                government: `GovTech ${domain.name} Portal`
+            };
+
+            const projectTitle = `${titles[domainKey]} - ${apiType.replace(/[^a-zA-Z0-9]/g, ' ').trim()}`;
+            
+            document.getElementById('projectTitle').textContent = projectTitle;
+            document.getElementById('projectDescription').innerHTML = `
+                <p class="mb-4"><strong>🎯 Problem Statement:</strong> Build a comprehensive React application that leverages <strong>${apiType}</strong> to provide actionable insights and management capabilities for the ${domain.name.toLowerCase()} domain.</p>
+                <p class="mb-4"><strong>📋 Core Features:</strong></p>
+                <ul class="list-disc list-inside space-y-1 text-lg">
+                    ${features.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+                <p class="mt-6"><strong>🎮 User Flow:</strong> Dashboard → Search/Filter → Detail View → CRUD Operations → Analytics</p>
+            `;
+
+            document.getElementById('techStack').innerHTML = `
+                <div class="bg-white/30 p-4 rounded-xl">
+                    <h3 class="font-bold text-lg mb-2">Frontend Stack</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">React (Vite)</span>
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">React Router</span>
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">Redux Toolkit/Context</span>
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">Tailwind CSS</span>
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">Axios/Fetch</span>
+                        <span class="bg-indigo-500/20 px-3 py-1 rounded-full">Lazy Loading</span>
+                    </div>
+                </div>
+                <div class="bg-white/30 p-4 rounded-xl">
+                    <h3 class="font-bold text-lg mb-2">Deployment</h3>
+                    <div class="space-x-4">
+                        <span class="bg-emerald-500/20 px-4 py-2 rounded-full font-mono">Vercel/Netlify</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('suggestedAPIs').innerHTML = `
+                <h3 class="font-bold text-xl mb-4 text-white">🔗 Recommended APIs</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <strong>Primary:</strong> ${apiType}<br>
+                        <code class="bg-black/30 px-2 py-1 rounded text-xs mt-1 block">Search for "${apiType} API documentation"</code>
+                    </div>
+                    <div>
+                        <strong>Backup APIs:</strong><br>
+                        ${domain.apis.filter(a => a !== apiType).slice(0,3).join(', ')}
+                    </div>
+                </div>
+            `;
+
+            const output = document.getElementById('projectOutput');
+            output.classList.remove('hidden');
+            output.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==================== TEACHER DASHBOARD ====================
+        let students = [];
+        let projects = [];
+
+        function addStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) return alert('Please enter a student name');
+            if (students.includes(name)) return alert('Student already exists');
+            
+            students.push(name);
+            document.getElementById('studentName').value = '';
+            renderStudents();
+            updateStats();
+        }
+
+        function renderStudents() {
+            const list = document.getElementById('studentList');
+            if (students.length === 0) {
+                list.innerHTML = '<p class="text-white/50 text-center py-4">No students added yet</p>';
+                return;
+            }
+            list.innerHTML = students.map((student, index) => `
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-xl border border-white/20 hover:bg-white/20 transition-all">
+                    <span class="font-medium">${student}</span>
+                    <button onclick="removeStudent(${index})" class="text-red-400 hover:text-red-500 text-sm">
+                        🗑️ Remove
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeStudent(index) {
+            const removedStudent = students[index];
+            students.splice(index, 1);
+            projects = projects.filter(p => p.student !== removedStudent);
+            renderStudents();
+            renderProjects();
+            updateStats();
+            updatePreview();
+        }
+
+        function generateTitle(domainName, api) {
+            const templates = {
+                "Education": `Smart ${domainName} Learning Platform`,
+                "Healthcare": `NextGen ${domainName} Management System`,
+                "Finance": `Intelligent ${domainName} Analytics Dashboard`,
+                "E-commerce": `Modern ${domainName} Marketplace`,
+                "Smart Cities": `Smart ${domainName} Monitoring Hub`,
+                "Environment & Sustainability": `Eco ${domainName} Tracker & Analyzer`,
+                "Travel & Tourism": `Travel ${domainName} Explorer`,
+                "Sports Analytics": `${domainName} Performance Analytics`,
+                "Entertainment & Media": `Entertainment ${domainName} Hub`,
+                "Agriculture": `Agri ${domainName} Intelligence Platform`,
+                "Logistics & Supply Chain": `Supply Chain ${domainName} Optimizer`,
+                "Human Resources": `HR ${domainName} Management Suite`,
+                "Cybersecurity Awareness": `Cyber ${domainName} Security Dashboard`,
+                "Social Media Analytics": `Social ${domainName} Insights Platform`,
+                "Government / Public Services": `GovTech ${domainName} Portal`
+            };
+            const template = templates[domainName] || `${domainName} Management System`;
+            return `${template} - ${api.replace(/[^a-zA-Z0-9]/g, ' ').trim()}`;
+        }
+
+        function generateDescription(domainName, api, feats) {
+            return `Build a comprehensive React application leveraging <strong>${api}</strong> API to solve real-world ${domainName.toLowerCase()} challenges. Implement the mandatory tech stack (React+Vite, Redux Toolkit/Context API, React Router, Tailwind CSS, Axios/Fetch) with these advanced features:
+
+<strong>🎯 Key Features:</strong>
+${feats.map(f => `• ${f}`).join('\n')}
+
+<strong>📋 Deliverables:</strong>
+1. Responsive dashboard with charts & analytics
+2. CRUD operations with protected routes  
+3. Performance optimization (lazy loading, pagination)
+4. Error handling & loading states
+5. Clean, production-ready deployment on Vercel/Netlify`;
+        }
+
+        function generateProjectForStudent(studentIndex) {
+            const student = students[studentIndex];
+            const domainKeys = Object.keys(domains);
+            const domainKey = domainKeys[Math.floor(Math.random() * domainKeys.length)];
+            const domain = domains[domainKey];
+            const api = domain.apis[Math.floor(Math.random() * domain.apis.length)];
+            
+            const shuffledFeatures = [...featuresList].sort(() => 0.5 - Math.random());
+            const selectedFeatures = shuffledFeatures.slice(0, 3);
+
+            const project = {
+                id: Date.now() + Math.random(),
+                student,
+                domain: domain.name,
+                api,
+                features: selectedFeatures,
+                title: generateTitle(domain.name, api),
+                description: generateDescription(domain.name, api, selectedFeatures)
+            };
+
+            const existing = projects.find(p => p.domain === project.domain && p.api === project.api);
+            if (existing) {
+                return generateProjectForStudent(studentIndex);
+            }
+
+            projects.push(project);
+            return project;
+        }
+
+        function generateAllProjects() {
+            if (students.length === 0) return;
+            projects = [];
+            students.forEach((_, index) => {
+                generateProjectForStudent(index);
+            });
+            renderProjects();
+            updateStats();
+            updatePreview();
+        }
+
+        function renderProjects() {
+            const tbody = document.getElementById('projectsTable');
+            if (projects.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-white/50">No projects generated yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = projects.map(project => `
+                <tr class="border-b border-white/10 hover:bg-white/10 transition-all cursor-pointer" onclick="showProjectModal('${project.id}')">
+                    <td class="py-4 font-semibold">${project.student}</td>
+                    <td class="py-4">${project.domain}</td>
+                    <td class="py-4">${project.api}</td>
+                    <td class="py-4">
+                        <div class="flex flex-wrap gap-1">
+                            ${project.features.slice(0,2).map(f => `<span class="px-2 py-1 bg-indigo-500/20 text-xs rounded-full">${f.split(' ')[0]}</span>`).join('')}
+                            ${project.features.length > 2 ? `<span class="px-2 py-1 bg-gray-500/20 text-xs rounded-full">+1 more</span>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updatePreview() {
+            const preview = document.getElementById('projectPreview');
+            if (projects.length === 0) {
+                preview.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-24 h-24 bg-white/20 rounded-3xl mx-auto mb-4 animate-pulse"></div>
+                        <p class="text-lg opacity-75">Add students and generate projects</p>
+                    </div>
+                `;
+                preview.classList.add('opacity-50');
+                return;
+            }
+            const latest = projects[projects.length - 1];
+            preview.classList.remove('opacity-50');
+            preview.innerHTML = `
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-4 rounded-2xl mb-4">
+                    <h3 class="font-bold text-lg">${latest.title}</h3>
+                    <p class="text-sm opacity-90">${latest.student}</p>
+                </div>
+                <div class="space-y-2 text-sm opacity-90">
+                    <p><strong>Domain:</strong> ${latest.domain}</p>
+                    <p><strong>API:</strong> ${latest.api}</p>
+                    <div><strong>Features:</strong></div>
+                    <ul class="list-disc list-inside pl-2 space-y-1">
+                        ${latest.features.map(f => `<li>${f}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function showProjectModal(projectId) {
+            const project = projects.find(p => p.id == projectId);
+            if (!project) return;
+
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-6 rounded-2xl text-center">
+                        <h3 class="text-2xl font-bold mb-2">${project.title}</h3>
+                        <p class="opacity-90">${project.student}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-lg mb-3 flex items-center gap-2">🎯 Problem Statement</h4>
+                        <div class="bg-white/10 p-4 rounded-xl whitespace-pre-wrap text-sm leading-relaxed">${project.description}</div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-bold mb-2">📊 Domain & API</h4>
+                            <div class="space-y-1 text-sm">
+                                <div>Domain: <span class="font-semibold">${project.domain}</span></div>
+                                <div>API: <span class="font-semibold">${project.api}</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2">⭐ Advanced Features</h4>
+                            <div class="space-y-1">
+                                ${project.features.map(f => `<div class="flex items-center gap-2 text-sm"><span class="w-2 h-2 bg-emerald-400 rounded-full"></span>${f}</div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/20">
+                        <h4 class="font-bold mb-3">🛠️ Mandatory Tech Stack</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">React (Vite)</span>
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">Redux Toolkit/Context</span>
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">React Router</span>
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">Tailwind CSS</span>
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">Axios/Fetch API</span>
+                            <span class="px-3 py-2 bg-white/20 rounded-xl text-xs">Lazy Loading + Pagination</span>
+                            <span class="px-3 py-2 bg-emerald-500/20 rounded-xl text-xs font-semibold">Vercel/Netlify Deploy</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('projectModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('projectModal').classList.add('hidden');
+        }
+
+        function updateStats() {
+            document.getElementById('studentsCount').textContent = students.length;
+            document.getElementById('projectsCount').textContent = projects.length;
+            document.getElementById('generateAllBtn').disabled = students.length === 0;
+        }
+
+        function escapeCSV(str) {
+            if (typeof str !== 'string') str = String(str);
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        function exportProjects() {
+            if (projects.length === 0) return alert('No projects to export');
+            
+            const headers = ['Student', 'Domain', 'API', 'Features', 'Title'];
+            const rows = projects.map(p => [
+                escapeCSV(p.student),
+                escapeCSV(p.domain),
+                escapeCSV(p.api),
+                escapeCSV(p.features.join('; ')),
+                escapeCSV(p.title)
+            ]);
+            
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'capstone_projects.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Close modal on outside click
+        document.getElementById('projectModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Initialize
+        initSoloGenerator();
+        renderStudents();
+        updateStats();
+    </script>
+</body>
+</html>
